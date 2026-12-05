@@ -54,7 +54,7 @@ export default function Login({
                         <FormItem
                             type="email"
                             label="Email"
-                            icon={<i className="fa-solid fa-key"></i>}
+                            icon={<i className="fa-solid fa-envelope"></i>}
                             value={data.email}
                             onChange={(e) => setData((prev) => ({...prev, email: e.target.value}))}
                         />
