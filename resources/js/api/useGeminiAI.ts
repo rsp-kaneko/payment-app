@@ -17,7 +17,9 @@ const useGeminiAI = () => {
     // Gemini API を呼び出す処理
     const scanReceipt = useCallback(async (
         base64Data: string | null,
-        mimeType: string
+        mimeType: string,
+        title: string,
+        paymentDate: string
     ) => {
         if (!base64Data) {
             SET_ALERT({open: true, type: "error", message: "レシート画像を選択してください"})
@@ -27,22 +29,16 @@ const useGeminiAI = () => {
         setLoading(true)
 
         // Asia/Tokyo の現在日時・日付を取得
-        const nowJST = new Intl.DateTimeFormat('ja-JP', {
-            timeZone: 'Asia/Tokyo',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-        }).format(new Date());
-        const todayJST = new Intl.DateTimeFormat('ja-JP', {
-            timeZone: 'Asia/Tokyo',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-        }).format(new Date()).replace(/\//g, '-');
+        // const nowJST = new Intl.DateTimeFormat('ja-JP', {
+        //     timeZone: 'Asia/Tokyo',
+        //     year: 'numeric',
+        //     month: '2-digit',
+        //     day: '2-digit',
+        //     hour: '2-digit',
+        //     minute: '2-digit',
+        //     second: '2-digit',
+        //     hour12: false,
+        // }).format(new Date());
 
         try {
             const response = await ai.models.generateContent({
@@ -54,16 +50,14 @@ const useGeminiAI = () => {
                             mimeType: mimeType,
                         },
                     },
-                    'このレシート画像から、店舗名、日付、合計金額、購入した品目（品名、単価、数量）を抽出し、指定されたJSONフォーマットで出力してください。'
+                    'このレシート画像から、合計金額、購入した品目（品名、単価、数量）を抽出し、指定されたJSONフォーマットで出力してください。'
                 ],
                 config: {
-                    systemInstruction: `タイムゾーンは Asia/Tokyo です。現在日時は ${nowJST} です。`,
+                    // systemInstruction: `タイムゾーンは Asia/Tokyo です。現在日時は ${nowJST} です。`,
                     responseMimeType: 'application/json',
                     responseSchema: {
                         type: 'OBJECT',
                         properties: {
-                            shopName: { type: 'STRING', description: '店舗名' },
-                            date: { type: 'STRING', description: `購入日時、又はお届け日（YYYY-MM-DD形式。基準日は ${todayJST} (Asia/Tokyo)。年が不明なら基準日の年、月が不明なら基準日の月、日が不明なら基準日の日をそれぞれ使用すること。）` },
                             totalAmount: { type: 'INTEGER', description: '合計金額（税込み）' },
                             items: {
                                 type: 'ARRAY',
@@ -78,7 +72,7 @@ const useGeminiAI = () => {
                                 }
                             }
                         },
-                        required: ['shopName', 'totalAmount', 'items']
+                        required: ['totalAmount', 'items']
                     }
                 }
             });
@@ -86,7 +80,13 @@ const useGeminiAI = () => {
             const jsonText = response.text;
             if (!jsonText) {throw new Error('APIから空のレスポンスが返却されました。')}
 
-            const parsedData: ReceiptData = JSON.parse(jsonText);
+            // タイトル・支払い日はユーザー入力値を使用（AIの出力には依存しない）
+            const parsed: Pick<ReceiptData, 'totalAmount' | 'items'> = JSON.parse(jsonText);
+            const parsedData: ReceiptData = {
+                ...parsed,
+                shopName: title,
+                date: paymentDate,
+            };
             console.log(parsedData)
             setResult(parsedData);
 

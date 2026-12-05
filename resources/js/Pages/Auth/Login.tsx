@@ -3,10 +3,11 @@ import InputError from '@/Components/Default/InputError';
 import InputLabel from '@/Components/Default/InputLabel';
 import PrimaryButton from '@/Components/Default/PrimaryButton';
 import TextInput from '@/Components/Default/TextInput';
+import FormItem from '@/Components/TextItem/FormItem';
 import RootContext from '@/Contexts/RootContext';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { FormEventHandler, useContext } from 'react';
 
 export default function Login({
@@ -46,56 +47,53 @@ export default function Login({
             )}
 
             <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
+                <Stack spacing={3} sx={{py: 3}}>
+                    <div>
+                        {/* <InputLabel htmlFor="email" value="Email" /> */}
 
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        isFocused={true}
-                        onChange={(e) => setData('email', e.target.value)}
-                    />
-
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData(
-                                    'remember',
-                                    (e.target.checked || false) as false,
-                                )
-                            }
+                        <FormItem
+                            type="email"
+                            label="Email"
+                            icon={<i className="fa-solid fa-key"></i>}
+                            value={data.email}
+                            onChange={(e) => setData((prev) => ({...prev, email: e.target.value}))}
                         />
-                        <span className="ms-2 text-sm text-gray-600">
-                            ログインしたままにする
-                        </span>
-                    </label>
-                </div>
+
+                        <InputError message={errors.email} className="mt-2" />
+                    </div>
+
+                    <div>
+                        {/* <InputLabel htmlFor="password" value="Password" /> */}
+
+                        <FormItem
+                            type="password"
+                            label="パスワード"
+                            icon={<i className="fa-solid fa-key"></i>}
+                            value={data.password}
+                            onChange={(e) => setData((prev) => ({...prev, password: e.target.value}))}
+                        />
+
+                        <InputError message={errors.password} className="mt-2" />
+                    </div>
+
+                    <div>
+                        <label className="flex items-center">
+                            <Checkbox
+                                name="remember"
+                                checked={data.remember}
+                                onChange={(e) =>
+                                    setData(
+                                        'remember',
+                                        (e.target.checked || false) as false,
+                                    )
+                                }
+                            />
+                            <span className="ms-2 text-sm text-gray-600">
+                                ログインしたままにする
+                            </span>
+                        </label>
+                    </div>
+                </Stack>
 
                 <div className="mt-4 flex items-center justify-end">
                     {/* {canResetPassword && (

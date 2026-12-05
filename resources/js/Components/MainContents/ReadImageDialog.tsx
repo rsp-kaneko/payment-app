@@ -21,7 +21,10 @@ import {
   DialogActions,
   Button
 } from '@mui/material';
-import { ChangeEvent, FC, useState } from "react"
+import { ChangeEvent, FC, useContext, useState } from "react"
+import FormItem from "../TextItem/FormItem";
+import RootContext from "@/Contexts/RootContext";
+import { ReceiptData } from "@/types/receipt";
 
 type Props = {
     open: boolean
@@ -29,11 +32,16 @@ type Props = {
 }
 
 const ReadImageDialog: FC<Props> = ({open, onClose}) => {
+    const {SET_ALERT} = useContext(RootContext)
     const {paymentLoad, addReceiptData} = usePayment()
     const {result, scanReceipt, loading, clearResultData} = useGeminiAI()
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [base64Data, setBase64Data] = useState<string | null>(null);
     const [mimeType, setMimeType] = useState<string>('');
+    const [data, setData] = useState({
+        title: "",
+        paymentDate: ""
+    })
 
 
     // 1. 画像ファイルを読み込んでBase64に変換する処理
@@ -57,7 +65,19 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
     };
 
     const handleScanReceipt = () => {
-        scanReceipt(base64Data, mimeType)
+        if (data.title === "") {
+            SET_ALERT({open: true, type: "error", message: "タイトルは必須です"})
+            return
+        } else if (data.paymentDate === "") {
+            SET_ALERT({open: true, type: "error", message: "支払い日は必須です"})
+            return
+        }
+        scanReceipt(base64Data, mimeType, data.title, data.paymentDate)
+    }
+
+    const handleAddReceiptData = (result: ReceiptData | null) => {
+        addReceiptData(result)
+        onClose()
     }
 
     return (
@@ -73,7 +93,7 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
             </DialogTitle>
             <DialogContent sx={{ pt: 2.5 }}>
                 {/* 操作ツールバー */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2.5, flexWrap: "wrap" }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, my: 2.5, flexWrap: "wrap" }}>
                     <Button
                         component="label"
                         variant="contained"
@@ -116,6 +136,25 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
                 </Box>
 
                 <Grid container spacing={2.5}>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormItem
+                            type="text"
+                            label="タイトル"
+                            icon={<i className="fa-regular fa-file-lines"></i>}
+                            value={data.title}
+                            onChange={(e) => setData((prev) => ({...prev, title: e.target.value}))}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormItem
+                            type="date"
+                            label="支払い日"
+                            icon={<i className="fa-solid fa-calendar-days"></i>}
+                            value={data.paymentDate}
+                            onChange={(e) => setData((prev) => ({...prev, paymentDate: e.target.value}))}
+                        />
+                    </Grid>
+
                     {/* 左側：画像プレビュー */}
                     <Grid size={{ xs: 12, md: 5 }}>
                         <Card variant="outlined" sx={{ height: 440, display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "#f8fafc", overflow: "hidden" }}>
@@ -161,12 +200,12 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
                             <Card variant="outlined" sx={{ height: 440, display: "flex", flexDirection: "column", p: 2 }}>
                                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5, pb: 1.5, borderBottom: "1px solid #e2e8f0" }}>
                                     <Box>
-                                        <Typography variant="caption" color="text.secondary">店舗名</Typography>
+                                        <Typography variant="caption" color="text.secondary">タイトル</Typography>
                                         <Typography variant="subtitle1" sx={{ fontWeight: "bold", lineHeight: 1.2 }}>{result.shopName}</Typography>
                                         <Typography variant="caption" color="text.secondary">日付: {result.date || '未検出'}</Typography>
                                     </Box>
-                                    <Box sx={{ textAlign: "right", bgcolor: "#ecfdf5", px: 1.5, py: 0.8, borderRadius: 1.5, border: "1px solid #a7f3d0" }}>
-                                        <Typography variant="caption" color="success.dark" sx={{ fontWeight: "bold", display: "block" }}>合計金額</Typography>
+                                    <Box sx={{ textAlign: "left", bgcolor: "#ecfdf5", px: 1.5, py: 0.8, borderRadius: 1.5, border: "1px solid #a7f3d0" }}>
+                                        <Typography variant="caption" color="success.dark" sx={{ fontWeight: "bold", display: "block" }}>合計金額（税込）</Typography>
                                         <Typography variant="h6" color="success.dark" sx={{ fontWeight: "bold", lineHeight: 1.2 }}>
                                             ¥{result.totalAmount.toLocaleString()}
                                         </Typography>
@@ -210,10 +249,7 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
                     <Button
                         variant="contained"
                         color="primary"
-                        onClick={() => {
-                            addReceiptData(result)
-                            onClose()
-                        }}
+                        onClick={() => handleAddReceiptData(result)}
                         disabled={paymentLoad}
                         startIcon={paymentLoad ? <CircularProgress size={18} color="inherit" /> : undefined}
                     >

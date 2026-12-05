@@ -65,7 +65,7 @@ const ShowReceiptDialog: FC<Props> = ({
 
             <DialogContent sx={{ pt: 2.5 }}>
                 {receipt && (
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, py: 2 }}>
                         {/* 店舗名・日付・合計金額のサマリー */}
                         <Card variant="outlined" sx={{ p: 2, bgcolor: "#f8fafc" }}>
                             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -84,9 +84,9 @@ const ShowReceiptDialog: FC<Props> = ({
                                         品目数: {items.length}件
                                     </Typography>
                                 </Box>
-                                <Box sx={{ textAlign: "right", bgcolor: "#ecfdf5", px: 2, py: 1, borderRadius: 1.5, border: "1px solid #a7f3d0" }}>
+                                <Box sx={{ textAlign: "left", bgcolor: "#ecfdf5", px: 2, py: 1, borderRadius: 1.5, border: "1px solid #a7f3d0" }}>
                                     <Typography variant="caption" color="success.dark" sx={{ fontWeight: "bold", display: "block" }}>
-                                        合計金額
+                                        合計金額（税込）
                                     </Typography>
                                     <Typography variant="h6" color="success.dark" sx={{ fontWeight: "bold" }}>
                                         ¥{totalAmount.toLocaleString()}
