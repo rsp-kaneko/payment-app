@@ -25,6 +25,7 @@ import { ChangeEvent, FC, useContext, useState } from "react"
 import FormItem from "../TextItem/FormItem";
 import RootContext from "@/Contexts/RootContext";
 import { ReceiptData } from "@/types/receipt";
+import { compressImage } from "@/api/compressImage";
 
 type Props = {
     open: boolean
@@ -38,30 +39,31 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [base64Data, setBase64Data] = useState<string | null>(null);
     const [mimeType, setMimeType] = useState<string>('');
+    const [compressing, setCompressing] = useState<boolean>(false);
     const [data, setData] = useState({
         title: "",
         paymentDate: ""
     })
 
 
-    // 1. 画像ファイルを読み込んでBase64に変換する処理
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    // 1. 画像ファイルを読み込み、縮小・圧縮してBase64に変換する処理
+    const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
         const file = files[0];
-        setMimeType(file.type);
         setImagePreview(URL.createObjectURL(file));
+        setBase64Data(null);
 
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            if (typeof reader.result === 'string') {
-                // "data:image/jpeg;base64,/9j/4AAQ..." から純粋なBase64文字列データのみを切り出す
-                const base64Str = reader.result.split(',')[1];
-                setBase64Data(base64Str);
-            }
-        };
-        reader.readAsDataURL(file);
+        // 圧縮が終わるまで解析ボタンを押せないようにする
+        setCompressing(true);
+        try {
+            const compressed = await compressImage(file);
+            setMimeType(compressed.mimeType);
+            setBase64Data(compressed.base64);
+        } finally {
+            setCompressing(false);
+        }
     };
 
     const handleScanReceipt = () => {
@@ -114,10 +116,10 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
                                 variant="contained"
                                 color="success"
                                 onClick={handleScanReceipt}
-                                disabled={loading}
-                                startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}
+                                disabled={loading || compressing || !base64Data}
+                                startIcon={(loading || compressing) ? <CircularProgress size={18} color="inherit" /> : undefined}
                             >
-                                {loading ? '解析中...' : 'レシートを解析する'}
+                                {loading ? '解析中...' : compressing ? '画像を準備中...' : 'レシートを解析する'}
                             </Button>
                             <Button
                                 variant="outlined"

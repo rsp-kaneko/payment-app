@@ -1,12 +1,9 @@
 import Checkbox from '@/Components/Default/Checkbox';
 import InputError from '@/Components/Default/InputError';
-import InputLabel from '@/Components/Default/InputLabel';
-import PrimaryButton from '@/Components/Default/PrimaryButton';
-import TextInput from '@/Components/Default/TextInput';
 import FormItem from '@/Components/TextItem/FormItem';
 import RootContext from '@/Contexts/RootContext';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { Button, Stack } from '@mui/material';
 import { FormEventHandler, useContext } from 'react';
 

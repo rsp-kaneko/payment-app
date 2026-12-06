@@ -86,7 +86,7 @@ const ShowReceiptDialog: FC<Props> = ({
                                 </Box>
                                 <Box sx={{ textAlign: "left", bgcolor: "#ecfdf5", px: 2, py: 1, borderRadius: 1.5, border: "1px solid #a7f3d0" }}>
                                     <Typography variant="caption" color="success.dark" sx={{ fontWeight: "bold", display: "block" }}>
-                                        合計金額（税込）
+                                        合計金額（税抜き）
                                     </Typography>
                                     <Typography variant="h6" color="success.dark" sx={{ fontWeight: "bold" }}>
                                         ¥{totalAmount.toLocaleString()}
