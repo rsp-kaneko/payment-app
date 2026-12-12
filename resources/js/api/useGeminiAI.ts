@@ -4,7 +4,9 @@ import { GoogleGenAI, ApiError, ThinkingLevel, MediaResolution } from "@google/g
 import { useCallback, useContext, useState } from "react";
 
 // 1回あたりのリクエストのタイムアウト（ms）。リトライ時は試行ごとに適用される
-const REQUEST_TIMEOUT_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 60_000;
+// 使用するAIのモデル名
+const GEMINI_MODEL = 'gemini-3.7-flash';
 
 // 開発時のみ、各HTTP試行のステータスと所要時間をコンソールに出す（リトライ発生の確認用）
 const loggingFetch: typeof fetch = async (input, init) => {
@@ -31,7 +33,6 @@ const ai = new GoogleGenAI({
         fetch: loggingFetch,
         // 503（混雑）などの一時的なエラーは指数バックオフで自動リトライする
         // 1秒 → 2秒と待ってから再送（最大3回まで試行）
-        // 504（サーバー側タイムアウト）は1回で約30秒かかり、再送しても失敗しやすいためリトライしない
         retryOptions: {
             attempts: 3,
             initialDelay: 1,
@@ -78,7 +79,7 @@ const useGeminiAI = () => {
         const startedAt = performance.now();
         try {
             const response = await ai.models.generateContent({
-                model: 'gemini-3.8-flash',
+                model: GEMINI_MODEL,
                 contents: [
                     {
                         inlineData: {
@@ -192,7 +193,8 @@ const useGeminiAI = () => {
         result,
         scanReceipt,
         loading,
-        clearResultData
+        clearResultData,
+        GEMINI_MODEL
     }
 }
 

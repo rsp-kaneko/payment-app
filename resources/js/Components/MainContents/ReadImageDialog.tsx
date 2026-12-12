@@ -19,7 +19,8 @@ import {
   IconButton,
   DialogContent,
   DialogActions,
-  Button
+  Button,
+  Alert
 } from '@mui/material';
 import { ChangeEvent, FC, useContext, useState } from "react"
 import FormItem from "../TextItem/FormItem";
@@ -35,7 +36,7 @@ type Props = {
 const ReadImageDialog: FC<Props> = ({open, onClose}) => {
     const {SET_ALERT} = useContext(RootContext)
     const {paymentLoad, addReceiptData} = usePayment()
-    const {result, scanReceipt, loading, clearResultData} = useGeminiAI()
+    const {result, scanReceipt, loading, clearResultData, GEMINI_MODEL} = useGeminiAI()
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [base64Data, setBase64Data] = useState<string | null>(null);
     const [mimeType, setMimeType] = useState<string>('');
@@ -94,6 +95,7 @@ const ReadImageDialog: FC<Props> = ({open, onClose}) => {
                 </IconButton>
             </DialogTitle>
             <DialogContent sx={{ pt: 2.5 }}>
+                <Alert sx={{mt: 2}}>AI MODEL：{GEMINI_MODEL}</Alert>
                 {/* 操作ツールバー */}
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, my: 2.5, flexWrap: "wrap" }}>
                     <Button
